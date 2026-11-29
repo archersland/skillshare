@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.34.3](https://github.com/runkids/skillshare/compare/v0.34.2...v0.34.3) (2026-11-29)
+
+
+### Bug Fixes
+
+* **plugin:** keep the Herdr panel toggle left of the window controls ([#1104](https://github.com/runkids/skillshare/issues/1104)) ([6a1814e](https://github.com/runkids/skillshare/commit/6a1814e49f7e2e82caa7646ce7a81bdcb8198128)), closes [#1103](https://github.com/runkids/skillshare/issues/1103)
+* **ui:** show cut-off skill descriptions in the app tooltip by the cursor ([aa25492](https://github.com/runkids/skillshare/commit/aa25492ba14e98585063303ba0eb701c3abf60ed))
+* **ui:** tidy Context, Sync and Plugins layout and shorten page subtitles ([6c0c31a](https://github.com/runkids/skillshare/commit/6c0c31a2d33dc2e836b8f2af304561044222dd7f))
+
 ## [0.34.2] - 2026-11-29
 
 ### New Features
