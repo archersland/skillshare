@@ -116,7 +116,7 @@ func selectPlugin(r caller, u Update) (Plugin, error) {
 			matches++
 		}
 	}
-	if matches != 1 || found.Name != u.Name || !found.privateOwnerOnly() || found.Version == "" || (u.OwnerFingerprint != "" && found.OwnerFingerprint() != u.OwnerFingerprint) {
+	if matches != 1 || found.Name != u.Name || !found.privateOwnerOnly() || found.Version == "" || found.OwnerFingerprint() != u.OwnerFingerprint {
 		return Plugin{}, errors.New("remote identity, version or private owner-only scope not verified")
 	}
 	return found, nil
@@ -125,7 +125,7 @@ func selectPlugin(r caller, u Update) (Plugin, error) {
 // updateExisting returns wrote=false when the target version is already listed.
 // A matching version is not proof of byte-for-byte content equality.
 func updateExisting(r caller, u Update) (wrote bool, err error) {
-	if strings.TrimSpace(u.ID) == "" || strings.TrimSpace(u.Name) == "" || strings.TrimSpace(u.Before) == "" || strings.TrimSpace(u.After) == "" || u.Before == u.After || !filepath.IsAbs(u.Path) {
+	if strings.TrimSpace(u.ID) == "" || strings.TrimSpace(u.Name) == "" || strings.TrimSpace(u.Before) == "" || strings.TrimSpace(u.After) == "" || u.Before == u.After || u.OwnerFingerprint == "" || !filepath.IsAbs(u.Path) {
 		return false, errors.New("invalid remote update binding")
 	}
 	p, err := selectPlugin(r, u)

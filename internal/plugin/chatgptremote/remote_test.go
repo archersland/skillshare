@@ -26,7 +26,7 @@ func (f *fakeRPC) call(method string, params any, result any) error {
 		if f.missing {
 			return json.Unmarshal([]byte(`{}`), result)
 		}
-		entry := fmt.Sprintf(`{"remotePluginId":"fixture-id","name":"fixture","version":%q,"source":{"type":"remote"},"shareContext":{"remotePluginId":"fixture-id","discoverability":%q,"sharePrincipals":[{"principalType":"user","role":"owner"}]}}`, f.version, f.scope)
+		entry := fmt.Sprintf(`{"remotePluginId":"fixture-id","name":"fixture","version":%q,"source":{"type":"remote"},"shareContext":{"remotePluginId":"fixture-id","discoverability":%q,"sharePrincipals":[{"principalType":"user","principalId":"fixture-owner","role":"owner"}]}}`, f.version, f.scope)
 		if f.duplicate {
 			entry += "," + entry
 		}
@@ -60,6 +60,8 @@ func TestUpdateExisting(t *testing.T) {
 		{"unexpected version", func(f *fakeRPC, _ *Update) { f.version = "3" }, 0, true, false},
 		{"wrong name", func(_ *fakeRPC, u *Update) { u.Name = "other" }, 0, true, false},
 		{"missing ID", func(_ *fakeRPC, u *Update) { u.ID = "" }, 0, true, false},
+		{"missing owner", func(_ *fakeRPC, u *Update) { u.OwnerFingerprint = "" }, 0, true, false},
+		{"wrong owner", func(_ *fakeRPC, u *Update) { u.OwnerFingerprint = "another-owner" }, 0, true, false},
 		{"duplicate", func(f *fakeRPC, _ *Update) { f.duplicate = true }, 0, true, false},
 		{"incomplete catalog", func(f *fakeRPC, _ *Update) { f.missing = true }, 0, true, false},
 		{"not private", func(f *fakeRPC, _ *Update) { f.scope = "UNLISTED" }, 0, true, false},
@@ -70,7 +72,11 @@ func TestUpdateExisting(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			f := &fakeRPC{version: "1", after: "2", scope: "PRIVATE", savedID: "fixture-id"}
-			u := Update{ID: "fixture-id", Name: "fixture", Before: "1", After: "2", Path: t.TempDir()}
+			plugins, err := inventory(f)
+			if err != nil || len(plugins) != 1 {
+				t.Fatalf("invalid test inventory: %v", err)
+			}
+			u := Update{ID: "fixture-id", Name: "fixture", Before: "1", After: "2", Path: t.TempDir(), OwnerFingerprint: plugins[0].OwnerFingerprint()}
 			tt.change(f, &u)
 			wrote, err := updateExisting(f, u)
 			if (err != nil) != tt.wantErr || errors.Is(err, ErrUncertain) != tt.uncertain || f.writes != tt.writes || wrote != (tt.writes == 1 && !tt.wantErr) {

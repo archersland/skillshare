@@ -12,6 +12,8 @@ type TargetDefinition struct {
 	ReasonKey string `json:"reasonKey,omitempty"`
 	// Npm marks a target that installs npm: packages (see pi_npm.go).
 	Npm bool `json:"npm,omitempty"`
+	// RemoteUpdate is an explicit one-shot preview/apply capability, not a shared recipe.
+	RemoteUpdate bool `json:"remoteUpdate,omitempty"`
 }
 
 func TargetDefinitions() []TargetDefinition {
@@ -21,7 +23,7 @@ func TargetDefinitions() []TargetDefinition {
 		{Target: "codex", Label: "Codex", Operations: all},
 		// The experimental remote release flow requires an explicit reviewed request;
 		// ordinary package operations must not treat it as a local installation.
-		{Target: "chatgpt", Label: "ChatGPT (experimental)", Operations: []string{}},
+		{Target: "chatgpt", Label: "ChatGPT (experimental)", Operations: []string{}, RemoteUpdate: true},
 		{Target: "herdr-app", Label: "Herdr app", Operations: []string{"add", "sync", "check", "update", "remove", "enable", "disable"}},
 		{Target: "cursor", Label: "Cursor", Operations: []string{"add", "sync", "check", "update", "remove", "enable", "disable"}},
 		{Target: "antigravity", Label: "Antigravity Desktop", Project: true, Operations: []string{"add", "sync", "check", "update", "remove", "enable", "disable"}},

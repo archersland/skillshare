@@ -41,6 +41,10 @@ A typical dashboard request follows this path:
 3. The handler uses the same `internal/` domain package as the CLI. Do not duplicate core behavior in the frontend or handler.
 4. Project/global differences use the server mode and existing helpers rather than a separate data model.
 
+## Experimental remote plugin releases
+
+The ChatGPT plugin target is opt-in (`SKILLSHARE_EXPERIMENTAL_CHATGPT=1`), global only, and separate from local installations. `Host.remoteCatalog` describes remote publications; it is not `Host.installed`. The existing plugin preview/apply API accepts a one-shot `chatgptUpdate` request with one remote ID, expected version, and explicit local bundle path. Preview binds the native owner fingerprint, reviewed digest and version; apply reuses the plugin lock, rechecks the revision, stages and revalidates the bundle, and records a machine-local pending receipt before calling the experimental Codex app-server. Unknown outcomes retain the receipt and block retry until manually reconciled. No shared recipe, automatic sync, creation, deletion, rollback or generic CLI update is supported by this prototype. Only matching native manifests and plain SKILL.md files in dedicated skills directories are accepted. The catalog version is not evidence of actual ChatGPT loading or byte equality. This is not yet a production integration.
+
 ## Shared Memory Notes
 
 `internal/memory` owns note discovery, bounded UTF-8 reads, content-version

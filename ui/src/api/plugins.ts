@@ -11,6 +11,8 @@ export interface PluginTargetDefinition {
   reason?: string;
   reasonKey?: string;
   npm?: boolean;
+  /** Explicit experimental remote release preview/apply, not ordinary package sync. */
+  remoteUpdate?: boolean;
 }
 export const targetMap = (definitions: PluginTargetDefinition[] = []) =>
   Object.fromEntries(definitions.map((d) => [d.target, d]));
@@ -37,6 +39,11 @@ export interface PluginRequest {
   names?: string[];
   targets?: PluginTarget[];
   from?: PluginTarget;
+  chatgptUpdate?: {
+    remoteId: string;
+    expectedVersion: string;
+    bundlePath: string;
+  };
 }
 export interface PluginBinding {
   refChanged?: boolean;
@@ -92,6 +99,13 @@ export interface PluginInventory {
     noteArgs?: Record<string, string>;
     installed: NativePlugin[];
     managedMarketplaces?: string[];
+    /** Published remote releases, not local installations. */
+    remoteCatalog?: {
+      id: string;
+      name: string;
+      version: string;
+      privateOwnerOnly: boolean;
+    }[];
   }[];
 }
 /**

@@ -409,7 +409,16 @@ func (s *Service) applyChatGPT(ctx context.Context, plan *Plan) (*Result, error)
 	if err != nil {
 		return nil, errors.New("remote update is already pending or its receipt cannot be created")
 	}
-	if err := receipt.Close(); err != nil {
+	// Keep enough local evidence to reconcile an interrupted write. The account
+	// principal ID and share URL are never stored; this receipt is not synced.
+	receiptErr := json.NewEncoder(receipt).Encode(map[string]string{
+		"remoteId": p.update.ID, "name": p.update.Name, "before": p.update.Before,
+		"after": p.update.After, "digest": p.digest, "ownerFingerprint": p.update.OwnerFingerprint,
+	})
+	if receiptErr == nil {
+		receiptErr = receipt.Sync()
+	}
+	if err := errors.Join(receiptErr, receipt.Close()); err != nil {
 		return nil, err
 	}
 	update := p.update

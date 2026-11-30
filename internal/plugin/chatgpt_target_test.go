@@ -133,4 +133,13 @@ func TestChatGPTTargetUncertainDoesNotRetry(t *testing.T) {
 	if _, err = s.Preview(ctx, r); err == nil || *writes != 1 {
 		t.Fatal("unresolved write can be retried")
 	}
+	marker := filepath.Join(s.StateDir, "chatgpt-remote", hash([]byte(r.ChatGPTUpdate.RemoteID))+".pending")
+	raw, err := os.ReadFile(marker)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var receipt map[string]string
+	if err := json.Unmarshal(raw, &receipt); err != nil || receipt["remoteId"] != r.ChatGPTUpdate.RemoteID || receipt["after"] != "0.1.1" {
+		t.Fatalf("invalid reconciliation receipt: %v", err)
+	}
 }
