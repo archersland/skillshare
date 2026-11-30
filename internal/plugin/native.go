@@ -237,6 +237,9 @@ func validID(id string) bool {
 
 func (s *Service) host(ctx context.Context, target string) Host {
 	agent := s.agentOf(target)
+	if agent == "chatgpt" {
+		return s.chatGPTHost(ctx)
+	}
 	if !marketplaceAgent(agent) {
 		return s.additionalHost(ctx, target)
 	}

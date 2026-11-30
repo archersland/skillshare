@@ -7,6 +7,8 @@ import (
 	"encoding/json"
 	"errors"
 	"slices"
+
+	"skillshare/internal/plugin/chatgptremote"
 )
 
 var Targets = func() []string {
@@ -63,6 +65,9 @@ type Request struct {
 	Targets    []string `json:"targets,omitempty"`
 	From       string   `json:"from,omitempty"`
 	All        bool     `json:"all,omitempty"`
+
+	// ChatGPTUpdate is a one-shot reviewed remote release, never a shared recipe.
+	ChatGPTUpdate *ChatGPTUpdateRequest `json:"chatgptUpdate,omitempty"`
 }
 
 // isolatesTargets reports whether a failed binding is skipped with its reason
@@ -212,6 +217,9 @@ type Host struct {
 	// ompCacheRoot is the folder OMP caches marketplace plugins in, shared by its user scope and
 	// every project; a cache folder that exists there may be in use by a project not visible here.
 	ompCacheRoot string
+
+	// RemoteCatalog contains publications, not locally installed plugins.
+	RemoteCatalog []ChatGPTRelease `json:"remoteCatalog,omitempty"`
 }
 
 // fail records a failure and buckets it by its cause. A failed inventory call leaves
@@ -283,6 +291,8 @@ type Plan struct {
 	Revision   string          `json:"revision"`
 	Blocked    bool            `json:"blocked"`
 	Changes    []Change        `json:"changes"`
+
+	chatGPT *chatGPTPlan
 }
 
 type Outcome struct {
@@ -320,6 +330,10 @@ type Service struct {
 	Run           Runner
 	// findCodex stands in for the Codex CLI search in tests; nil searches this machine.
 	findCodex func() (string, []string)
+
+	chatGPTInventory func(context.Context, string, []string) ([]chatgptremote.Plugin, error)
+	chatGPTUpdate    func(context.Context, string, []string, chatgptremote.Update) (bool, error)
+
 	// reads keeps what one operation read, so its plugins share one copy (see reads).
 	reads        *reads
 	applyConfig  *[]byte

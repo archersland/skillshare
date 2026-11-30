@@ -42,6 +42,9 @@ func updateCandidate(d *Discovery, name, agent string) (*Candidate, error) {
 }
 
 func (s *Service) validate(r Request) error {
+	if r.ChatGPTUpdate != nil || s.agentOf("chatgpt") == "chatgpt" && (r.From == "chatgpt" || slices.Contains(r.Targets, "chatgpt")) {
+		return fmt.Errorf("ChatGPT remote releases require an explicit experimental update preview; automatic plugin operations are unsupported")
+	}
 	switch r.Action {
 	case "add", "import", "unimport", "sync", "remove", "update", "check", "enable", "disable":
 	default:
@@ -148,6 +151,9 @@ func (s *Service) validate(r Request) error {
 }
 
 func (s *Service) Preview(ctx context.Context, r Request) (*Plan, error) {
+	if r.ChatGPTUpdate != nil {
+		return s.previewChatGPT(ctx, r)
+	}
 	if r.Action == "check" && r.Name == "" {
 		return s.checkAll(ctx, r)
 	}

@@ -5,6 +5,8 @@ package chatgptremote
 import (
 	"bufio"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -20,6 +22,7 @@ import (
 var ErrUncertain = errors.New("remote update outcome uncertain; reconcile inventory before retrying")
 
 type principal struct {
+	ID   string `json:"principalId"`
 	Type string `json:"principalType"`
 	Role string `json:"role"`
 }
@@ -48,6 +51,16 @@ func (p Plugin) privateOwnerOnly() bool {
 	}
 	principals := *p.Share.Principals
 	return len(principals) == 1 && principals[0].Type == "user" && principals[0].Role == "owner" && (p.Share.Version == "" || p.Share.Version == p.Version)
+}
+
+// OwnerFingerprint identifies the sole private owner without exposing their ID.
+// Missing ownership evidence is not sufficient for a reviewed native update.
+func (p Plugin) OwnerFingerprint() string {
+	if !p.privateOwnerOnly() || (*p.Share.Principals)[0].ID == "" {
+		return ""
+	}
+	sum := sha256.Sum256([]byte((*p.Share.Principals)[0].ID))
+	return hex.EncodeToString(sum[:])
 }
 
 type caller interface {
@@ -86,6 +99,8 @@ func inventory(r caller) ([]Plugin, error) {
 // The caller owns bundle validation, version assignment and explicit consent.
 type Update struct {
 	ID, Name, Before, After, Path string
+
+	OwnerFingerprint string
 }
 
 func selectPlugin(r caller, u Update) (Plugin, error) {
@@ -101,7 +116,7 @@ func selectPlugin(r caller, u Update) (Plugin, error) {
 			matches++
 		}
 	}
-	if matches != 1 || found.Name != u.Name || !found.privateOwnerOnly() || found.Version == "" {
+	if matches != 1 || found.Name != u.Name || !found.privateOwnerOnly() || found.Version == "" || (u.OwnerFingerprint != "" && found.OwnerFingerprint() != u.OwnerFingerprint) {
 		return Plugin{}, errors.New("remote identity, version or private owner-only scope not verified")
 	}
 	return found, nil

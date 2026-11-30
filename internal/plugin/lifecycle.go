@@ -28,6 +28,9 @@ func (s *Service) Apply(ctx context.Context, r Request, revision string) (*Resul
 	if p.Revision != revision {
 		return nil, fmt.Errorf("plugin state changed since preview; preview again")
 	}
+	if p.chatGPT != nil {
+		return s.applyChatGPT(ctx, p)
+	}
 	if len(r.Plugins) > 1 {
 		batch := *s
 		batch.batchSources = make(map[[2]string]pluginCheckout)

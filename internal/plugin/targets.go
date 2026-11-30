@@ -19,6 +19,9 @@ func TargetDefinitions() []TargetDefinition {
 	definitions := []TargetDefinition{
 		{Target: "claude", Label: "Claude Code", Project: true, Operations: all},
 		{Target: "codex", Label: "Codex", Operations: all},
+		// The experimental remote release flow requires an explicit reviewed request;
+		// ordinary package operations must not treat it as a local installation.
+		{Target: "chatgpt", Label: "ChatGPT (experimental)", Operations: []string{}},
 		{Target: "herdr-app", Label: "Herdr app", Operations: []string{"add", "sync", "check", "update", "remove", "enable", "disable"}},
 		{Target: "cursor", Label: "Cursor", Operations: []string{"add", "sync", "check", "update", "remove", "enable", "disable"}},
 		{Target: "antigravity", Label: "Antigravity Desktop", Project: true, Operations: []string{"add", "sync", "check", "update", "remove", "enable", "disable"}},

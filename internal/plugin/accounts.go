@@ -80,13 +80,21 @@ func (s *Service) accountAgents() map[string]string {
 
 // targets are the plugin targets of this configuration: the built-in Agents and its accounts.
 func (s *Service) targets() []string {
-	return append(slices.Clone(Targets), s.accountNames()...)
+	targets := slices.Clone(Targets)
+	if _, exists := s.account("chatgpt"); exists {
+		// Preserve existing custom account aliases rather than shadowing them.
+		targets = slices.DeleteFunc(targets, func(t string) bool { return t == "chatgpt" })
+	}
+	return append(targets, s.accountNames()...)
 }
 
 // TargetDefinitions adds this configuration's accounts to the built-in targets. An account
 // takes the operations of the Agent it is another config directory of.
 func (s *Service) TargetDefinitions() []TargetDefinition {
 	definitions := TargetDefinitions()
+	if _, exists := s.account("chatgpt"); exists {
+		definitions = slices.DeleteFunc(definitions, func(d TargetDefinition) bool { return d.Target == "chatgpt" })
+	}
 	for i := range definitions {
 		definitions[i].Npm = s.npmTarget(definitions[i].Target)
 	}

@@ -161,7 +161,7 @@ func decodeDocument(raw []byte, accounts map[string]string) (*document, error) {
 			if b.PiRegistration != "" && (agent != "pi" || !piRegistrationDigestOK(b.PiRegistration)) {
 				return nil, fmt.Errorf("invalid preserved Pi registration for %s", name)
 			}
-			if !validTargetID(agent, b.ID) {
+			if agent == "chatgpt" || !validTargetID(agent, b.ID) {
 				return nil, fmt.Errorf("invalid plugin binding for %s", name)
 			}
 		}
@@ -196,6 +196,9 @@ func decodeDocument(raw []byte, accounts map[string]string) (*document, error) {
 				if !slices.Contains(Targets, target) {
 					return nil, fmt.Errorf("invalid plugin binding for %s", name)
 				}
+			}
+			if agent == "chatgpt" {
+				return nil, fmt.Errorf("ChatGPT remote releases cannot be stored as shared plugin bindings")
 			}
 			if b.Imported {
 				if b.Source != "" || b.SourceRef != "" || b.Plugin != "" || b.Entry != "" {
